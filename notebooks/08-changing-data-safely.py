@@ -510,6 +510,12 @@ def _(build_database):
         ).pl()
 
     find_towns_in(build_database(), "Norfolk")
+    return (find_towns_in,)
+
+
+@app.cell
+def _(build_database, find_towns_in):
+    find_towns_in(build_database(), "Norfolk' OR '1'='1")
     return
 
 
