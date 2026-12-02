@@ -528,14 +528,6 @@ def _(SENTENCE, ask_for_values):
     return
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    I meant Worcester County. The sentence names the county directly, so the expected extraction is a price of $600,000 and the database county name `Worcester`. Yes, that is the county I meant.
-    """)
-    return
-
-
 @app.cell
 def _(find_towns):
     NO_LOCATION_SENTENCE = "My family has two children and a budget of about $600,000 for a home."
@@ -863,6 +855,14 @@ def _(mo):
     5. In `explain_result`, delete *and compute no new ones*, and run it again. Does `numbers_not_given` list anything now?
 
     **Going further.** Ask your agent to add a third value, the number of bedrooms, to the JSON and to `check_values`.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **1. My sentence.** I used: “A family of four is looking for a home around $600,000 in Worcester County.” I meant Worcester County, so the expected extraction is a price of `$600,000` and the county `Worcester`. This is the county I meant.
     """)
     return
 
