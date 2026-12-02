@@ -697,14 +697,6 @@ def _(ask):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Before running the next cell, I predict the model will return `lowest tax`. The sentence says we want the smallest property tax bill, which matches that label.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
     The model's only job is to reply with one of the labels. The check is that the reply is one of them; anything else gives `None`, and the product asks the buyer again. The label picks a column from a dictionary our code wrote, so the model's words never reach the query.
 
     """)
@@ -745,14 +737,6 @@ def _(MODEL, PRIORITIES, client, text_of, towns_by_priority):
             "model label": _off_topic_label,
         },
     )
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    The train sentence does not fit any of the three priorities. The current instructions still make the model choose one of those labels, so it may force an answer; the code only returns `None` if the model gives a label outside the list. I would add a `none of these` option to the instructions and map that answer to `None`, then ask the buyer to choose a priority that fits.
-    """)
     return
 
 
@@ -863,6 +847,14 @@ def _(INSTRUCTIONS, ask_for_values, check_values):
 def _(mo):
     mo.md(r"""
     **3. Change `county` to `town`.** The model is now asked to return the location under the key `town`, so its reply should use that key. `check_values` still reads `county`; because the missing county becomes `None` and `None` is allowed, the checker does not flag the missing required key. It also ignores the extra `town` key. The product should require the expected keys and validate each value before using the reply.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **4. Priority and no-match sentence.** For `PRIORITY_SENTENCE`, I used “We want the lowest property tax bill for our new home.” Before running it, I predict `lowest tax` because that is the preference stated. The train-delay sentence does not fit any of the three priorities. The current prompt still requires one of those labels, so the model may force a choice; the code returns `None` only if it gives an unrecognized label. I would add a `none of these` response option, map it to `None`, and ask the buyer to state a housing priority that fits.
     """)
     return
 
