@@ -429,7 +429,7 @@ def _():
     def text_of(model_reply):
         return "".join(block.text for block in model_reply.content if block.type == "text")
 
-    SENTENCE = "A family of four is looking for a home around $600,000 in Worcester County."
+    SENTENCE = "Two children, a house around 800,000 dollars, close to Boston."
     return SENTENCE, text_of
 
 
@@ -499,7 +499,7 @@ def _(MODEL, client, county_names, json, text_of):
             return {"not a JSON object": text_of(model_reply)}, model_reply
         return values, model_reply
 
-    return (ask_for_values,)
+    return INSTRUCTIONS, ask_for_values
 
 
 @app.cell
@@ -698,7 +698,6 @@ def _(ask):
 def _(mo):
     mo.md(r"""
     The model's only job is to reply with one of the labels. The check is that the reply is one of them; anything else gives `None`, and the product asks the buyer again. The label picks a column from a dictionary our code wrote, so the model's words never reach the query.
-
     """)
     return
 
