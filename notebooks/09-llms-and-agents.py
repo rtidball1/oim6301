@@ -475,7 +475,7 @@ def _(MODEL, client, county_names, json, text_of):
     INSTRUCTIONS = (
         "Read what a home buyer wrote. Reply with JSON only, with two keys: "
         '"price", the price of the house in dollars as a number, and '
-        '"town", one of these Massachusetts counties: ' + ", ".join(county_names)
+        '"county", one of these Massachusetts counties: ' + ", ".join(county_names)
         + ", or null if the buyer names no place in Massachusetts."
     )
 
@@ -503,9 +503,10 @@ def _(MODEL, client, county_names, json, text_of):
 
 
 @app.cell
-def _(INSTRUCTIONS, ask_for_values, check_values):
+def _(INSTRUCTIONS, ask_for_values, check_values, county_names):
+    TOWN_INSTRUCTIONS = INSTRUCTIONS.replace('"county"', '"town"')
     TOWN_SENTENCE = "A home in Shrewsbury for about $600,000."
-    town_values, _ = ask_for_values(TOWN_SENTENCE, INSTRUCTIONS)
+    town_values, _ = ask_for_values(TOWN_SENTENCE, TOWN_INSTRUCTIONS)
     {
         "model reply": town_values,
         "problems check_values finds": check_values(town_values),
@@ -516,7 +517,7 @@ def _(INSTRUCTIONS, ask_for_values, check_values):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    I changed the requested JSON key from `county` to `town`. The reply now uses the `town` key, but `check_values` still looks for `county`. It treats the missing county as `None`, which is allowed, so it does not flag the mismatch. The product should check that the required key is present and validate its value against the right list before using the response.
+    I changed the requested JSON key from `county` to `town`. The reply is now expected to use the `town` key, but `check_values` still looks for `county`. It treats the missing county as `None`, which is allowed, so it does not flag the mismatch. The product should check that the required key is present and validate its value against the right list before using the response.
     """)
     return
 
@@ -739,16 +740,24 @@ def _(ask):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    Before running the next cell, I predict the model will return `lowest tax`. The sentence says we want the smallest property tax bill, which matches that label.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     The model's only job is to reply with one of the labels. The check is that the reply is one of them; anything else gives `None`, and the product asks the buyer again. The label picks a column from a dictionary our code wrote, so the model's words never reach the query.
 
-    🙋 Before you run the next cell, predict which label the model picks for `PRIORITY_SENTENCE`.
     """)
     return
 
 
 @app.cell
 def _(MODEL, PRIORITIES, client, text_of, towns_by_priority):
-    PRIORITY_SENTENCE = "We just want the smallest property tax bill we can find."
+    PRIORITY_SENTENCE = "We want the lowest property tax bill for our new home."
+    OFF_TOPIC_SENTENCE = "Will the commuter rail train be delayed this afternoon?"
 
     def choose_priority(sentence):
         model_reply = client.messages.create(
@@ -765,12 +774,28 @@ def _(MODEL, PRIORITIES, client, text_of, towns_by_priority):
         return label if label in PRIORITIES else None
 
     _label = choose_priority(PRIORITY_SENTENCE)
+    _off_topic_label = choose_priority(OFF_TOPIC_SENTENCE)
     (
-        _label,
-        towns_by_priority(_label, "Norfolk", 800_000).head(5)
-        if _label
-        else "No label matched. Ask the buyer again.",
+        {
+            "priority sentence": PRIORITY_SENTENCE,
+            "predicted and returned label": _label,
+            "top towns": towns_by_priority(_label, "Norfolk", 800_000).head(5)
+            if _label
+            else "No label matched. Ask the buyer again.",
+        },
+        {
+            "off-topic sentence": OFF_TOPIC_SENTENCE,
+            "model label": _off_topic_label,
+        },
     )
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The train sentence does not fit any of the three priorities. The current instructions still make the model choose one of those labels, so it may force an answer; the code only returns `None` if the model gives a label outside the list. I would add a `none of these` option to the instructions and map that answer to `None`, then ask the buyer to choose a priority that fits.
+    """)
     return
 
 
