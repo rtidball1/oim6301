@@ -475,7 +475,7 @@ def _(MODEL, client, county_names, json, text_of):
     INSTRUCTIONS = (
         "Read what a home buyer wrote. Reply with JSON only, with two keys: "
         '"price", the price of the house in dollars as a number, and '
-        '"county", one of these Massachusetts counties: ' + ", ".join(county_names)
+        '"town", one of these Massachusetts counties: ' + ", ".join(county_names)
         + ", or null if the buyer names no place in Massachusetts."
     )
 
@@ -483,12 +483,12 @@ def _(MODEL, client, county_names, json, text_of):
         text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
         return json.loads(text)
 
-    def ask_for_values(sentence):
+    def ask_for_values(sentence, system_prompt=INSTRUCTIONS):
         model_reply = client.messages.create(
             model=MODEL,
             max_tokens=300,
             thinking={"type": "disabled"},
-            system=INSTRUCTIONS,
+            system=system_prompt,
             messages=[{"role": "user", "content": sentence}],
         )
         try:
@@ -500,6 +500,25 @@ def _(MODEL, client, county_names, json, text_of):
         return values, model_reply
 
     return (ask_for_values,)
+
+
+@app.cell
+def _(INSTRUCTIONS, ask_for_values, check_values):
+    TOWN_SENTENCE = "A home in Shrewsbury for about $600,000."
+    town_values, _ = ask_for_values(TOWN_SENTENCE, INSTRUCTIONS)
+    {
+        "model reply": town_values,
+        "problems check_values finds": check_values(town_values),
+    }
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    I changed the requested JSON key from `county` to `town`. The reply now uses the `town` key, but `check_values` still looks for `county`. It treats the missing county as `None`, which is allowed, so it does not flag the mismatch. The product should check that the required key is present and validate its value against the right list before using the response.
+    """)
+    return
 
 
 @app.cell
