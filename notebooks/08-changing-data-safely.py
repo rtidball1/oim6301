@@ -496,6 +496,23 @@ def _(mo):
     return
 
 
+@app.cell
+def _(build_database):
+    def find_towns_in(database, county_name):
+        return database.sql(
+            """
+            SELECT name, county, average_single_family_bill_dollars
+            FROM towns
+            WHERE county = ?
+            ORDER BY average_single_family_bill_dollars DESC
+            """,
+            params=[county_name],
+        ).pl()
+
+    find_towns_in(build_database(), "Norfolk")
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
