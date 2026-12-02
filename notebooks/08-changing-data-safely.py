@@ -217,6 +217,50 @@ def _(mo):
     return
 
 
+@app.cell
+def _(build_database, duckdb):
+    _database = build_database()
+    try:
+        _database.execute("DELETE FROM counties WHERE name = 'Norfolk'")
+        _message = "deleted"
+    except duckdb.ConstraintException as _error:
+        _message = str(_error).splitlines()[0]
+    _message
+    return
+
+
+@app.cell
+def _(build_database):
+    _database = build_database()
+    _database.execute("DELETE FROM towns WHERE county = 'Norfolk'")
+    _database.execute("DELETE FROM counties WHERE name = 'Norfolk'")
+    _database.sql("""
+        SELECT (SELECT count(*) FROM towns) AS towns,
+               (SELECT count(*) FROM counties) AS counties
+    """).pl()
+    return
+
+
+@app.cell
+def _(build_database, duckdb):
+    _database = build_database()
+    try:
+        _database.execute("UPDATE towns SET county = 'Atlantis' WHERE name = 'Wellesley'")
+        _message = "updated"
+    except duckdb.ConstraintException as _error:
+        _message = str(_error).splitlines()[0]
+    _message
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    If `towns` had no foreign key on `county`, that `UPDATE` would simply succeed: Wellesley's `county` would become `'Atlantis'`, a county that does not exist in `counties`. No error would be raised at the moment of the change, but Wellesley would become an **orphaned row**, one that points at nothing. Any later query that joins `towns` to `counties` to look up Wellesley's county, such as finding its population or its county's tax rate, would simply fail to find a match and leave Wellesley out, with no warning that the data was ever wrong. The foreign key catches the mistake immediately, instead of letting bad data sit in the table until something downstream silently drops it.
+    """)
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
