@@ -373,6 +373,28 @@ def _(build_database, duckdb, mo):
     return
 
 
+@app.cell
+def _(build_database, duckdb, mo):
+    _database = build_database()
+    try:
+        _database.begin()
+        _database.execute("UPDATE towns SET county = 'Suffolk' WHERE name = 'Cambridge'")
+        _database.execute("UPDATE counties SET towns = towns - 1 WHERE name = 'Middlesex'")
+        _database.execute("UPDATE counties SET towns = towns + 1 WHERE name = 'Suffolk'")
+        _database.execute("UPDATE towns SET population = 0 WHERE name = 'Cambridge'")
+        _database.commit()
+        _message = "committed"
+    except duckdb.Error as _error:
+        _database.rollback()
+        _message = "rolled back: " + str(_error).splitlines()[0]
+    mo.vstack([
+        _message,
+        _database.sql("SELECT name, county FROM towns WHERE name = 'Cambridge'").pl(),
+        _database.sql("SELECT name, towns FROM counties WHERE name IN ('Middlesex', 'Suffolk')").pl(),
+    ])
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
