@@ -194,7 +194,7 @@ def _(mo):
 @app.cell
 def _(count_next_letters, random, town_names):
     LETTERS_LOOKED_AT = 1
-    TEMPERATURE = 1.0
+    TEMPERATURE = 2.0
 
     _generator = random.Random(7)
     _counts = count_next_letters(town_names, LETTERS_LOOKED_AT)
@@ -203,6 +203,22 @@ def _(count_next_letters, random, town_names):
     ]
     real_towns_made = sum(made in town_names for made in made_names)
     made_names, f"{real_towns_made} of 12 are real towns"
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    At TEMPERATURE 0.3 the names look short and plausible, made of common letter patterns like *-ston*, *bon-*, *wan-* — close to real town-name fragments, because low temperature pushes the model to almost always pick the single most likely next letter. At TEMPERATURE 2.0 the names become long, jumbled strings like *gashfinachestin* and *nblepexfonen* — high temperature flattens the differences between common and rare letters, so the model picks rare, unlikely letters almost as often as common ones, and the names stop looking like real words at all.
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    At TEMPERATURE 0.3, the made-up name *burton* sounds like it could be a real Massachusetts town — it has the same shape as real towns like Wilton or Easton. To tell that it is not a real town, a person would need to already know the list of actual Massachusetts town names, since nothing about *burton*'s spelling or sound marks it as fake. The model has no concept of which names are real; it only reproduces common letter patterns, so a plausible-sounding invention and a real town can look identical from the spelling alone.
+    """)
     return
 
 
