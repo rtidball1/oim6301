@@ -395,6 +395,14 @@ def _(build_database, duckdb, mo):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md(r"""
+    In my BabsonAI Labs database, promoting someone takes more than one statement. `people.title` holds a person's current job title, and `work_email` changes along with it (the schema's own comment on `title` notes both change together). So a promotion takes at least two statements: `UPDATE people SET title = ... WHERE person_id = ...` and `UPDATE people SET work_email = ... WHERE person_id = ...`. If the promotion also changes who someone reports to, a third statement updates `manager_id`. All of these describe one event, a single person's promotion, so they belong in one transaction: either the title, email and manager all change together, or none of them do.
+    """)
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
