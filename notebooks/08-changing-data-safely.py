@@ -519,6 +519,30 @@ def _(build_database, find_towns_in):
     return
 
 
+@app.cell
+def _(build_database):
+    def find_towns_in_naive(database, county_name):
+        return database.sql(
+            f"""
+            SELECT name, county, average_single_family_bill_dollars
+            FROM towns
+            WHERE county = '{county_name}'
+            ORDER BY average_single_family_bill_dollars DESC
+            """
+        ).pl()
+
+    find_towns_in_naive(build_database(), "Norfolk")
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    This version is **not safe** from SQL injection. It builds the query with an f-string, splicing `county_name` directly into the text: `WHERE county = '{county_name}'`. A value like `Norfolk' OR '1'='1` would close the quote early and add a condition that is true for every row, the same way `find_town_with_fstring` behaved earlier in this notebook. I can tell from the code alone, without running it: any query built with an f-string (or `+` concatenation) that inserts a variable straight into the SQL text is unsafe, no matter how the function is named or commented. The safe version instead uses `?` as a placeholder and passes the value separately through `params=`, so the database always treats it as one literal value, never as SQL.
+    """)
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
