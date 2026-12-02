@@ -503,26 +503,6 @@ def _(MODEL, client, county_names, json, text_of):
 
 
 @app.cell
-def _(INSTRUCTIONS, ask_for_values, check_values, county_names):
-    TOWN_INSTRUCTIONS = INSTRUCTIONS.replace('"county"', '"town"')
-    TOWN_SENTENCE = "A home in Shrewsbury for about $600,000."
-    town_values, _ = ask_for_values(TOWN_SENTENCE, TOWN_INSTRUCTIONS)
-    {
-        "model reply": town_values,
-        "problems check_values finds": check_values(town_values),
-    }
-    return
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    I changed the requested JSON key from `county` to `town`. The reply is now expected to use the `town` key, but `check_values` still looks for `county`. It treats the missing county as `None`, which is allowed, so it does not flag the mismatch. The product should check that the required key is present and validate its value against the right list before using the response.
-    """)
-    return
-
-
-@app.cell
 def _(SENTENCE, ask_for_values):
     ask_for_values(SENTENCE)[0]
     return
@@ -863,6 +843,26 @@ def _(find_towns):
 def _(mo):
     mo.md(r"""
     **2. No town or county.** The sentence gives a price but names no Massachusetts town or county, so the model should put `None` in `county`. When my product gets `None`, it should ask the buyer to name a town or county instead of guessing or showing towns from everywhere. `find_towns` handles that case by asking, “Which part of Massachusetts? Name a town or a county.”
+    """)
+    return
+
+
+@app.cell
+def _(INSTRUCTIONS, ask_for_values, check_values):
+    TOWN_INSTRUCTIONS = INSTRUCTIONS.replace('"county"', '"town"')
+    TOWN_SENTENCE = "A home in Shrewsbury for about $600,000."
+    town_values, _ = ask_for_values(TOWN_SENTENCE, TOWN_INSTRUCTIONS)
+    {
+        "model reply": town_values,
+        "problems check_values finds": check_values(town_values),
+    }
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    **3. Change `county` to `town`.** The model is now asked to return the location under the key `town`, so its reply should use that key. `check_values` still reads `county`; because the missing county becomes `None` and `None` is allowed, the checker does not flag the missing required key. It also ignores the extra `town` key. The product should require the expected keys and validate each value before using the reply.
     """)
     return
 
