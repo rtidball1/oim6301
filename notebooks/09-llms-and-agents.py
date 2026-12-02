@@ -516,6 +516,21 @@ def _(mo):
     return
 
 
+@app.cell
+def _(find_towns):
+    NO_LOCATION_SENTENCE = "My family has two children and a budget of about $600,000 for a home."
+    find_towns(NO_LOCATION_SENTENCE)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    The sentence gives a price but names no Massachusetts town or county, so the model should put `None` in `county`. When my product gets `None`, it should ask the buyer to name a town or county instead of guessing or showing towns from everywhere. `find_towns` handles that case by asking, “Which part of Massachusetts? Name a town or a county.”
+    """)
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
