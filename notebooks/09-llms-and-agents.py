@@ -322,6 +322,24 @@ def _(mo):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md(r"""
+    A pattern nobody told it about: many invented names end in **-ham** (*bongham, angham, bratham, wentham, marngham*) or **-ston/-est** (*eadsston, neston, nallest*). These are classic English place-name endings, the same ones real Massachusetts towns use (Framingham, Dedham, Weston, Easton). The model was never told these are suffixes; it only counted which letters follow which, and it picked up this pattern purely from seeing it often enough in the training names.
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    Changing `temperature` from 0.5 to 1.0 made the names longer and less pronounceable: the original run gave fairly plausible chunks like *bongham, angham, neston*, while temperature 1.0 gave jumbled strings like *deatham, noudrhanf, sanckbre, easthbrkfilesher*. At 1.0 the model no longer boosts its favorite next letter as strongly, so rarer letter combinations show up more often and the names drift away from real place-name shapes.
+
+    Changing `num_steps` from 1000 to 200 made the names even less coherent: *chasong, nlndter, furbifld, darorm*, with some outputs barely resembling words at all (*wor*, *sen*). With only 200 steps the model has seen far fewer names during training, so it has had less chance to learn which letters tend to follow which, and its guesses are closer to random. Interestingly, the loss at 200 steps (2.65) was lower than at 1000 steps (2.98) — that is not because the shorter run learned more, but because each step trains on a single random name, so the loss printed at the very last step depends on which one name happened to be drawn, not on the model's overall skill.
+    """)
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
