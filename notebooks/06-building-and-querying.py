@@ -387,15 +387,6 @@ def _(ask):
     return
 
 
-app._unparsable_cell(
-    """
-    ask(\"\"\"
-    SELECT county, count(*) AS town_count, sum(population) AS total_pop, round (avg(population)) AS avg_pop, round(avg(average_single_family_bill_dollars), 2) AS avg_bill, max(population)
-    """,
-    name="_"
-)
-
-
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""

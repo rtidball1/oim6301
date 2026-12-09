@@ -5,13 +5,8 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic>=2.16.0",
     "faker>=40.39.0",
     "marimo[recommended]>=0.24.2",
     "matplotlib>=3.11.2",
-    "pymssql==2.4.5",
-    "python-dotenv>=1.2.4",
     "requests>=2.34.2",
-    "scikit-learn>=1.9.1",
-    "statsmodels>=0.15.0",
 ]
