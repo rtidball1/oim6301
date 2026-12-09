@@ -721,7 +721,7 @@ def _(mo):
     mo.md(r"""
     I would give the marketing team the logistic regression on `days_since_last` and `log_orders`. It has validation accuracy about 0.695, while the boosted model reaches about 0.659 and the random forest does not beat it. The test customers remain aside until the final test.
 
-    The histogram gradient boosting model is overfitting: its training accuracy is about 0.831, while its validation accuracy is about 0.659. Its validation accuracy, rather than its training accuracy, is the number used for comparison.
+    The histogram gradient boosting model is overfitting: its training accuracy is about 0.831, while its validation accuracy is about 0.659, a gap of 0.172 (17.2 percentage points). It predicts customers it learned from much better than customers held out during cross-validation, which suggests it learned patterns that do not carry over. Its validation accuracy, rather than its training accuracy, is the number used for comparison. The logistic regression's validation accuracy is higher by 0.036 (3.6 percentage points), and it is simpler to explain to the marketing team.
     """)
     return
 
