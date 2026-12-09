@@ -469,7 +469,6 @@ def _(mo):
 def _(mo):
     mo.md(r"""
     ## 10. (my own question) Which clients have the largest total project budgets?
-
     """)
     return
 

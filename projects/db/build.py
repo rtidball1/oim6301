@@ -1,22 +1,9 @@
 import marimo
 
-# marimo stamps the version of itself that generated this file — this is
-# how marimo (not us) tracks which file format/feature set to expect. It
-# isn't something we edit by hand.
 __generated_with = "0.24.2"
-# Creates the notebook "app" that every @app.cell function below registers
-# itself with. width="medium" only controls how wide the notebook renders
-# in the browser — it has no effect on the database logic.
 app = marimo.App(width="medium")
 
 
-# ============================================================================
-# CELL: imports
-# ----------------------------------------------------------------------------
-# Every marimo cell is an ordinary Python function wrapped in @app.cell.
-# marimo looks at each function's parameters to know which other cells'
-# outputs it depends on. The returned names are available to later cells.
-# ============================================================================
 @app.cell
 def _():
     # The standard-library CSV reader — used below to read people.csv row
@@ -50,13 +37,6 @@ def _():
     return csv, duckdb, mo, os, pl, plt
 
 
-# ============================================================================
-# CELL: title / intro markdown
-# ----------------------------------------------------------------------------
-# Takes `mo` from the imports cell and renders a heading + one-line
-# description — purely cosmetic, so it defines nothing later cells need,
-# which is why its return is empty.
-# ============================================================================
 @app.cell
 def _(mo):
     # Markdown-only cell: no computation, just a heading shown at the top
@@ -70,14 +50,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: paths and the read-only ask() helper
-# ----------------------------------------------------------------------------
-# Defines the three names every later cell in this notebook relies on:
-# `database` (where the .duckdb file lives), `data_dir` (where the CSVs
-# live), and `ask()` (the one approved way to query the database once it's
-# built).
-# ============================================================================
 @app.cell
 def _(duckdb, mo):
     # mo.notebook_dir() returns the folder this notebook file sits in
@@ -105,12 +77,6 @@ def _(duckdb, mo):
     return ask, data_dir, database
 
 
-# ============================================================================
-# CELL: "The Tables" markdown
-# ----------------------------------------------------------------------------
-# Markdown-only: describes, in prose, the five tables the next cell
-# actually creates, and names which rule can't be held by a CHECK.
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -129,15 +95,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: build the database from nothing
-# ----------------------------------------------------------------------------
-# This is the one cell that actually creates projects/db/database.duckdb.
-# It takes csv, data_dir, database, duckdb and os from earlier cells, and
-# returns nothing, because nothing it defines needs to be visible to a
-# later cell — later cells talk to the database only through the
-# read-only ask() helper, never through this cell's own connection.
-# ============================================================================
 @app.cell
 def _(csv, data_dir, database, duckdb, os):
     # Deletes any database left over from a previous run, so the build
@@ -324,13 +281,18 @@ def _(csv, data_dir, database, duckdb, os):
     return
 
 
-# ============================================================================
-# CELL: "The Data" markdown
-# ----------------------------------------------------------------------------
-# Markdown-only: documents where the CSVs come from and exactly which two
-# task rows make_data.py breaks on purpose (see gen_tasks in make_data.py)
-# and why neither one can be stopped by a CREATE TABLE constraint above.
-# ============================================================================
+@app.cell
+def _(ask):
+    ask("""
+    SELECT table_name
+    FROM information_schema.tables
+    WHERE table_schema = 'main'
+        AND table_type = 'BASE TABLE'
+    ORDER BY table_name
+    """)
+    return
+
+
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -358,12 +320,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: "A Look at the Data" heading
-# ----------------------------------------------------------------------------
-# Markdown-only section header; the actual chart is built in the next
-# cell.
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -372,28 +328,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: tasks-by-weekday chart
-# ----------------------------------------------------------------------------
-# Reads tasks.csv straight into a polars DataFrame (independent of the
-# database) and groups it by the weekday name of created_date, then
-# bar-charts the result in Monday-Sunday order.
-# ----------------------------------------------------------------------------
-# FIXED 2026-11-16, after actually running this notebook for the first
-# time: this cell originally ran the group-by as SQL, through
-# duckdb.sql("... FROM _tasks ..."), relying on DuckDB's "replacement
-# scan" feature, which auto-detects a local Python variable matching a
-# table name by inspecting the calling stack frame. That trick works in
-# a plain script or a Jupyter cell, but it failed here with "Catalog
-# Error: Table with name _tasks does not exist!" the first time this was
-# actually run in marimo -- marimo renames underscore-prefixed variables
-# internally to keep them private to their own cell, so the actual
-# runtime variable DuckDB's frame inspection went looking for wasn't
-# literally named `_tasks` anymore, even though the source still reads
-# that way. Doing the group-by in plain polars instead sidesteps that
-# fragile mechanism entirely, and a single-table group-by this simple
-# never needed SQL in the first place.
-# ============================================================================
 @app.cell
 def _(mo, pl, plt):
     _tasks = pl.read_csv(mo.notebook_dir() / "data" / "tasks.csv", try_parse_dates=True)
@@ -428,14 +362,6 @@ def _(mo, pl, plt):
     return
 
 
-# ============================================================================
-# CELL: reflection on the chart
-# ----------------------------------------------------------------------------
-# Markdown-only: the author's own write-up of what the chart showed and
-# what was changed in make_data.py (weekday_bias in random_date()) in
-# response -- this is the "one sentence on whether a real business would
-# look like that" the assignment asks for.
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -451,9 +377,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: "Row Counts" heading
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -462,14 +385,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: row counts
-# ----------------------------------------------------------------------------
-# Runs one query, through the read-only ask() helper, that stacks a count
-# of every table into a single two-column result (table_name, n_rows),
-# using UNION ALL so each SELECT contributes exactly one row to the final
-# result.
-# ============================================================================
 @app.cell
 def _(ask):
     ask(
@@ -484,9 +399,6 @@ def _(ask):
     return
 
 
-# ============================================================================
-# CELL: "A Row It Refuses" heading
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -495,15 +407,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: a row the database refuses
-# ----------------------------------------------------------------------------
-# Deliberately tries to insert an expense with a negative amount (-50.00),
-# which violates the CHECK (amount > 0) constraint on expenses. This cell
-# opens its own short-lived write connection -- ask() is read-only and
-# couldn't run an INSERT even if asked -- wrapped in try/except so that a
-# refusal here doesn't stop the rest of the notebook from running.
-# ============================================================================
 @app.cell
 def _(database, duckdb):
     try:
@@ -525,9 +428,6 @@ def _(database, duckdb):
     return
 
 
-# ============================================================================
-# CELL: "Answers You Already Knew" heading
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -536,14 +436,6 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELLS: first predict/then/query pair
-# ----------------------------------------------------------------------------
-# A markdown cell stating what count was expected before running the
-# query (and why, pointing at a specific line in make_data.py), followed
-# immediately by the ask() call that actually runs it, so the stated
-# expectation can be checked against the real result right underneath.
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md("""
@@ -559,9 +451,6 @@ def _(ask):
     return
 
 
-# ============================================================================
-# CELLS: second predict/then/query pair
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md("""
@@ -578,9 +467,6 @@ def _(ask):
     return
 
 
-# ============================================================================
-# CELLS: third predict/then/query pair
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md("""
@@ -597,12 +483,6 @@ def _(ask):
     return
 
 
-# ============================================================================
-# CELL: "A View" markdown
-# ----------------------------------------------------------------------------
-# Markdown-only: explains what project_spend_summary (created back in the
-# "build the database" cell) is for, and that Part B reuses it.
-# ============================================================================
 @app.cell
 def _(mo):
     mo.md(r"""
@@ -616,21 +496,11 @@ def _(mo):
     return
 
 
-# ============================================================================
-# CELL: query the view
-# ----------------------------------------------------------------------------
-# Demonstrates that project_spend_summary behaves like any other table to
-# query from -- orders every project by pct_spent, largest share of
-# budget spent first.
-# ============================================================================
 @app.cell
 def _(ask):
     ask("SELECT * FROM project_spend_summary ORDER BY pct_spent DESC")
     return
 
 
-# Only launches the interactive marimo editor/server when this file is run
-# directly (`python3 build.py` or `marimo edit build.py`) -- not when
-# something else imports names out of this module instead.
 if __name__ == "__main__":
     app.run()
