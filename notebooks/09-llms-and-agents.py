@@ -429,7 +429,7 @@ def _():
     def text_of(model_reply):
         return "".join(block.text for block in model_reply.content if block.type == "text")
 
-    SENTENCE = "Two children, a house around 800,000 dollars, close to Boston."
+    SENTENCE = "A family of four is looking for a home around $600,000 in Worcester County."
     return SENTENCE, text_of
 
 
@@ -777,7 +777,7 @@ def _(MODEL, client, norfolk_facts, numbers_not_given, text_of):
             thinking={"type": "disabled"},
             system=(
                 "Explain these facts to a home buyer in two sentences. "
-                "Use only the numbers given, and compute no new ones."
+                "Use only the numbers given."
             ),
             messages=[{"role": "user", "content": facts}],
         )
