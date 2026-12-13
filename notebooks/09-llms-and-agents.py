@@ -861,6 +861,14 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+    **5. Without "compute no new ones."** After I deleted *and compute no new ones* and ran `explain_result` again, `numbers_not_given` listed nothing (0 items). The explanation said a $800,000 home in Norfolk County would pay $7,800 in Canton, the lowest of 28 towns compared, and every number in it came from the facts. On this run the model did not compute anything new, but that may change on another run, so the check should stay on every reply.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
     # 4. Testing the AI Step
 
     One sentence that works tells you little. A test set is a list of sentences with the answer written next to each one before the model sees them. Run them all, and count how many come back right. When you change the instructions or the model, run the same list again and compare the count. Testing a model this way is called an **eval**.
